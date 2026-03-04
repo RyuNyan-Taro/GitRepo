@@ -1,36 +1,36 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 制作意図
+1. 何かしらユーザーを想定する
+2. directory構成は機能規模に合わせる
+3. 余計な機能、冗長な構成にはしない
+# 仕様
+## 想定ユーザー
+- 普段GitHubを使わない人
+- codingはしないし、codingに興味も無い人
+## 提供価値
+- こんなのがあるんだ〜と知ってもらう
+## 要求
+- 課題の最低動作要件を満たす
+- 想定ユーザーがページを開いた時に、検索→詳細ページへの遷移まで操作する
+- 詳細ページを見たときに、何か一つ以上の情報が印象に残る
 
-## Getting Started
+# AIの使い方
+1. minimumのmock作成
 
-First, run the development server:
-
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+# ユーザーテスト
+- 対象者：妻
+## 2026/3/4
+- process
+1. mockのトップページを見せる→自由に操作してもらう
+2. 操作後にヒアリングをする
+- result
+  - そもそもこれなんだかわからん
+  - 検索窓に文字入力→検索までは説明なしで行えた
+  - その後に出た一覧が何なのかわからなかった
+  - gitHubとは何かを教えてもらっても、興味はわかなかった
+- idea
+  - 検索後に詳細ページまで遷移したくなるようなUI
+    - 検索一覧のうち、特定のcardだけが異なっている（動作、サイズ、色 etc）
+    - アイコンだけの方が、気になるかも
+  - 詳細ページへの遷移後に興味をそそるようなUI
+    - 余計な情報がある
+    - 言語の擬人化
