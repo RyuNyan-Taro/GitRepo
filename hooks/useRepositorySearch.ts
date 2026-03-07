@@ -1,8 +1,18 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { Repository } from '@/types/Repository';
 import { githubService } from '@/services/githubService';
+
+const STORAGE_KEY = 'repository_search_state';
+
+interface SearchState {
+    searchQuery: string;
+    results: Repository[];
+    totalCount: number;
+    totalPages: number;
+    currentPage: number;
+}
 
 export function useRepositorySearch() {
     const [searchQuery, setSearchQuery] = useState('');
@@ -13,8 +23,45 @@ export function useRepositorySearch() {
     const [loading, setLoading] = useState(false);
     const [loadingMore, setLoadingMore] = useState(false);
     const [error, setError] = useState('');
+    const [isInitialized, setIsInitialized] = useState(false);
 
-    // 初期検索
+    useEffect(() => {
+        if (typeof window !== 'undefined') {
+            try {
+                const savedState = sessionStorage.getItem(STORAGE_KEY);
+                if (savedState) {
+                    const state: SearchState = JSON.parse(savedState);
+                    setSearchQuery(state.searchQuery);
+                    setResults(state.results);
+                    setTotalCount(state.totalCount);
+                    setTotalPages(state.totalPages);
+                    setCurrentPage(state.currentPage);
+                    console.log('検索状態を復元しました:', state);
+                }
+            } catch (error) {
+                console.error('状態の復元に失敗しました:', error);
+            }
+            setIsInitialized(true);
+        }
+    }, []);
+
+    useEffect(() => {
+        if (isInitialized && results.length > 0) {
+            try {
+                const state: SearchState = {
+                    searchQuery,
+                    results,
+                    totalCount,
+                    totalPages,
+                    currentPage
+                };
+                sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (error) {
+                console.error('状態の保存に失敗しました:', error);
+            }
+        }
+    }, [searchQuery, results, totalCount, totalPages, currentPage, isInitialized]);
+
     const handleSearch = useCallback(async (query: string) => {
         if (!query.trim()) {
             setError('検索キーワードを入力してください');
@@ -46,7 +93,6 @@ export function useRepositorySearch() {
         }
     }, []);
 
-    // 追加読み込み
     const loadMore = useCallback(async () => {
         if (loadingMore || currentPage >= totalPages || totalPages === 0) {
             return;
