@@ -19,6 +19,13 @@ const customJestConfig = {
         '!**/*.d.ts',
         '!**/node_modules/**',
     ],
+    watchPathIgnorePatterns: [
+        '<rootDir>/node_modules/',
+        '<rootDir>/.next/',
+        '<rootDir>/.git/',
+    ],
+    watchman: false,
+    cacheDirectory: '<rootDir>/.jest-cache',
 }
 
 // createJestConfig is exported this way to ensure that next/jest can load the Next.js config which is async
