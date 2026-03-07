@@ -9,9 +9,9 @@ interface RepositoryListProps {
 export function RepositoryList({ repositories, onRepositoryClick }: RepositoryListProps) {
     return (
         <div className="grid grid-cols-4 gap-4 mb-8">
-            {repositories.map((repo) => (
+            {repositories.map((repo, index) => (
                 <button
-                    key={repo.id}
+                    key={index}
                     onClick={() => onRepositoryClick(repo)}
                     className="flex items-center gap-3 p-4 border border-gray-200 rounded-lg hover:bg-blue-50 hover:border-blue-300 transition cursor-pointer"
                     title={repo.fullName}
