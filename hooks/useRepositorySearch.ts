@@ -54,6 +54,7 @@ export function useRepositorySearch() {
                 if (savedState) {
                     const state = _setRestoredState(savedState);
                     console.log('検索状態を復元しました:', state);
+                    canLoadMoreRef.current = true;
                 }
             } catch (error) {
                 console.error('状態の復元に失敗しました:', error);
