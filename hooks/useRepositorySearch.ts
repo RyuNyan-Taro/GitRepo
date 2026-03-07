@@ -25,6 +25,7 @@ export function useRepositorySearch() {
     const [error, setError] = useState('');
     const [isInitialized, setIsInitialized] = useState(false);
     const hasRestoredRef = useRef(false);
+    const canLoadMoreRef = useRef(false);
 
     useEffect(() => {
         const _setRestoredState = (savedState: string) => {
@@ -53,6 +54,7 @@ export function useRepositorySearch() {
                 if (savedState) {
                     const state = _setRestoredState(savedState);
                     console.log('検索状態を復元しました:', state);
+                    canLoadMoreRef.current = true;
                 }
             } catch (error) {
                 console.error('状態の復元に失敗しました:', error);
@@ -85,6 +87,7 @@ export function useRepositorySearch() {
             return;
         }
 
+        canLoadMoreRef.current = false;
         setLoading(true);
         setError('');
         setResults([]);
@@ -102,6 +105,10 @@ export function useRepositorySearch() {
             setResults(repositories);
 
             console.log(`総件数: ${totalCount}件、ページ数: ${totalPages}ページ`);
+
+            await new Promise(resolve => setTimeout(resolve, 1000));
+            canLoadMoreRef.current = true;
+            console.log('canLoadMoreRef.current:', canLoadMoreRef.current);
         } catch (error) {
             console.error('Search error:', error);
             setError('検索に失敗しました');
@@ -111,7 +118,7 @@ export function useRepositorySearch() {
     }, []);
 
     const loadMore = useCallback(async () => {
-        if (loadingMore || currentPage >= totalPages || totalPages === 0) {
+        if (!canLoadMoreRef.current || loadingMore || currentPage >= totalPages || totalPages === 0) {
             return;
         }
         console.log('loadMore called');
@@ -123,7 +130,7 @@ export function useRepositorySearch() {
             const { repositories } = await githubService.searchRepositories(
                 searchQuery,
                 nextPage,
-                10
+                30
             );
 
             setResults((prev) => [...prev, ...repositories]);
