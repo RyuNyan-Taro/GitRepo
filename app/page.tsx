@@ -28,7 +28,7 @@ export default function SearchForm() {
 
   const observerTarget = useInfiniteScroll({
     onLoadMore: loadMore,
-    threshold: 500
+    threshold: 100
   });
 
   const handleRepositoryClick = (repo: Repository) => {

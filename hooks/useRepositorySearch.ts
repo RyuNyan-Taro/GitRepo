@@ -25,6 +25,7 @@ export function useRepositorySearch() {
     const [error, setError] = useState('');
     const [isInitialized, setIsInitialized] = useState(false);
     const hasRestoredRef = useRef(false);
+    const canLoadMoreRef = useRef(false);
 
     useEffect(() => {
         const _setRestoredState = (savedState: string) => {
@@ -85,6 +86,7 @@ export function useRepositorySearch() {
             return;
         }
 
+        canLoadMoreRef.current = false;
         setLoading(true);
         setError('');
         setResults([]);
@@ -102,6 +104,11 @@ export function useRepositorySearch() {
             setResults(repositories);
 
             console.log(`総件数: ${totalCount}件、ページ数: ${totalPages}ページ`);
+
+            setTimeout(() => {
+                canLoadMoreRef.current = true;
+            }, 1000);
+            console.log('canLoadMoreRef.current:', canLoadMoreRef.current);
         } catch (error) {
             console.error('Search error:', error);
             setError('検索に失敗しました');
@@ -111,7 +118,7 @@ export function useRepositorySearch() {
     }, []);
 
     const loadMore = useCallback(async () => {
-        if (loadingMore || currentPage >= totalPages || totalPages === 0) {
+        if (!canLoadMoreRef.current || loadingMore || currentPage >= totalPages || totalPages === 0) {
             return;
         }
         console.log('loadMore called');
