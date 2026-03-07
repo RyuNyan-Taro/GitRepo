@@ -48,7 +48,6 @@ export default function SearchForm() {
 
         <SearchResultInfo
             totalCount={totalCount}
-            totalPages={totalPages}
             currentResults={results.length}
         />
 
