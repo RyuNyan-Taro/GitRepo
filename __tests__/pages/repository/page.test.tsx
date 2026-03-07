@@ -7,7 +7,7 @@ import { RepositoryDetail } from '@/types/RepositoryDetail';
 jest.mock('@/services/githubService', () => ({
     githubService: {
         searchRepositories: jest.fn(),
-        getRepositoryDetail: jest.fn(), // この行を追加
+        getRepositoryDetail: jest.fn(),
     },
 }));
 jest.mock('next/navigation', () => ({
