@@ -81,7 +81,7 @@ export function useRepositorySearch() {
             );
 
             setTotalCount(totalCount);
-            setTotalPages(Math.min(totalPages, 30));
+            setTotalPages(totalPages);
             setResults(repositories);
 
             console.log(`総件数: ${totalCount}件、ページ数: ${totalPages}ページ`);
