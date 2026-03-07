@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { Repository } from '@/types/Repository';
 import { githubService } from '@/services/githubService';
 
@@ -24,9 +24,11 @@ export function useRepositorySearch() {
     const [loadingMore, setLoadingMore] = useState(false);
     const [error, setError] = useState('');
     const [isInitialized, setIsInitialized] = useState(false);
+    const hasRestoredRef = useRef(false);
 
     useEffect(() => {
-        if (typeof window !== 'undefined') {
+        if (typeof window !== 'undefined' && !hasRestoredRef.current) {
+            hasRestoredRef.current = true;
             try {
                 const savedState = sessionStorage.getItem(STORAGE_KEY);
                 if (savedState) {
@@ -40,8 +42,9 @@ export function useRepositorySearch() {
                 }
             } catch (error) {
                 console.error('状態の復元に失敗しました:', error);
+            } finally {
+                setIsInitialized(true);
             }
-            setIsInitialized(true);
         }
     }, []);
 
