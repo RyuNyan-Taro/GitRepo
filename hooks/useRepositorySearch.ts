@@ -130,7 +130,7 @@ export function useRepositorySearch() {
             const { repositories } = await githubService.searchRepositories(
                 searchQuery,
                 nextPage,
-                10
+                30
             );
 
             setResults((prev) => [...prev, ...repositories]);
