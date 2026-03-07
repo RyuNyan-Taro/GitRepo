@@ -105,9 +105,8 @@ export function useRepositorySearch() {
 
             console.log(`総件数: ${totalCount}件、ページ数: ${totalPages}ページ`);
 
-            setTimeout(() => {
-                canLoadMoreRef.current = true;
-            }, 1000);
+            await new Promise(resolve => setTimeout(resolve, 1000));
+            canLoadMoreRef.current = true;
             console.log('canLoadMoreRef.current:', canLoadMoreRef.current);
         } catch (error) {
             console.error('Search error:', error);
