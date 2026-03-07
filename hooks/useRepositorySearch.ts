@@ -27,17 +27,31 @@ export function useRepositorySearch() {
     const hasRestoredRef = useRef(false);
 
     useEffect(() => {
+        const _setRestoredState = (savedState: string) => {
+            const state: SearchState = JSON.parse(savedState);
+            setSearchQuery(state.searchQuery);
+            const repositories = state.results.map((repo: any) =>
+                new Repository(
+                    repo.id,
+                    repo.name,
+                    repo.iconUrl,
+                    repo.ownerName,
+                    repo.url
+                )
+            );
+            setResults(repositories);
+            setTotalCount(state.totalCount);
+            setTotalPages(state.totalPages);
+            setCurrentPage(state.currentPage);
+
+            return state;
+        }
         if (typeof window !== 'undefined' && !hasRestoredRef.current) {
             hasRestoredRef.current = true;
             try {
                 const savedState = sessionStorage.getItem(STORAGE_KEY);
                 if (savedState) {
-                    const state: SearchState = JSON.parse(savedState);
-                    setSearchQuery(state.searchQuery);
-                    setResults(state.results);
-                    setTotalCount(state.totalCount);
-                    setTotalPages(state.totalPages);
-                    setCurrentPage(state.currentPage);
+                    const state = _setRestoredState(savedState);
                     console.log('検索状態を復元しました:', state);
                 }
             } catch (error) {
