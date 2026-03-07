@@ -1,8 +1,8 @@
 'use client';
 
 import { useState, useCallback } from 'react';
-import { Octokit } from 'octokit';
 import { Repository } from '@/types/Repository';
+import { githubService } from '@/services/githubService';
 
 export function useRepositorySearch() {
     const [searchQuery, setSearchQuery] = useState('');
@@ -13,7 +13,6 @@ export function useRepositorySearch() {
     const [loading, setLoading] = useState(false);
     const [loadingMore, setLoadingMore] = useState(false);
     const [error, setError] = useState('');
-    const [octokit, setOctokit] = useState<Octokit | null>(null);
 
     // 初期検索
     const handleSearch = useCallback(async (query: string) => {
@@ -28,35 +27,17 @@ export function useRepositorySearch() {
         setCurrentPage(1);
 
         try {
-            const newOctokit = new Octokit({
-                auth: process.env.NEXT_PUBLIC_GITHUB_TOKEN
-            });
-            setOctokit(newOctokit);
-
-            const firstResponse = await newOctokit.request(
-                'GET /search/repositories',
-                {
-                    q: query,
-                    per_page: 10,
-                    page: 1,
-                    headers: {
-                        'X-GitHub-Api-Version': '2022-11-28'
-                    }
-                }
+            const { repositories, totalCount, totalPages } = await githubService.searchRepositories(
+                query,
+                1,
+                10
             );
 
-            const total = firstResponse.data.total_count;
-            const pages = Math.ceil(total / 10);
-
-            setTotalCount(total);
-            setTotalPages(Math.min(pages, 30));
-
-            const repositories = firstResponse.data.items.map((item: any) =>
-                Repository.fromApiResponse(item)
-            );
+            setTotalCount(totalCount);
+            setTotalPages(Math.min(totalPages, 30));
             setResults(repositories);
 
-            console.log(`総件数: ${total}件、ページ数: ${pages}ページ`);
+            console.log(`総件数: ${totalCount}件、ページ数: ${totalPages}ページ`);
         } catch (error) {
             console.error('Search error:', error);
             setError('検索に失敗しました');
@@ -67,7 +48,7 @@ export function useRepositorySearch() {
 
     // 追加読み込み
     const loadMore = useCallback(async () => {
-        if (loadingMore || currentPage >= totalPages || totalPages === 0 || !octokit) {
+        if (loadingMore || currentPage >= totalPages || totalPages === 0) {
             return;
         }
 
@@ -75,21 +56,13 @@ export function useRepositorySearch() {
 
         try {
             const nextPage = currentPage + 1;
-
-            const response = await octokit.request('GET /search/repositories', {
-                q: searchQuery,
-                per_page: 10,
-                page: nextPage,
-                headers: {
-                    'X-GitHub-Api-Version': '2022-11-28'
-                }
-            });
-
-            const newRepositories = response.data.items.map((item: any) =>
-                Repository.fromApiResponse(item)
+            const { repositories } = await githubService.searchRepositories(
+                searchQuery,
+                nextPage,
+                10
             );
 
-            setResults((prev) => [...prev, ...newRepositories]);
+            setResults((prev) => [...prev, ...repositories]);
             setCurrentPage(nextPage);
 
             console.log(`${nextPage}ページ目を読み込みました`);
@@ -98,7 +71,7 @@ export function useRepositorySearch() {
         } finally {
             setLoadingMore(false);
         }
-    }, [currentPage, totalPages, octokit, searchQuery, loadingMore]);
+    }, [currentPage, totalPages, searchQuery, loadingMore]);
 
     return {
         searchQuery,

@@ -1,9 +1,8 @@
-// hooks/useRepositoryDetail.ts
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Octokit } from 'octokit';
 import { RepositoryDetail } from '@/types/RepositoryDetail';
+import {githubService} from "@/services/githubService";
 
 export function useRepositoryDetail(owner: string, repo: string) {
     const [detail, setDetail] = useState<RepositoryDetail | null>(null);
@@ -13,19 +12,8 @@ export function useRepositoryDetail(owner: string, repo: string) {
     useEffect(() => {
         const fetchDetail = async () => {
             try {
-                const octokit = new Octokit({
-                    auth: process.env.NEXT_PUBLIC_GITHUB_TOKEN
-                });
-
-                const response = await octokit.request('GET /repos/{owner}/{repo}', {
-                    owner,
-                    repo,
-                    headers: {
-                        'X-GitHub-Api-Version': '2022-11-28'
-                    }
-                });
-
-                setDetail(new RepositoryDetail(response.data));
+                const repositoryDetail = await githubService.getRepositoryDetail(owner, repo);
+                setDetail(repositoryDetail);
             } catch (err) {
                 console.error('Fetch error:', err);
                 setError('リポジトリ情報の取得に失敗しました');
