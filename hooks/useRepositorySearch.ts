@@ -94,7 +94,7 @@ export function useRepositorySearch() {
             const { repositories, totalCount, totalPages } = await githubService.searchRepositories(
                 query,
                 1,
-                10
+                50
             );
 
             setTotalCount(totalCount);
@@ -114,6 +114,7 @@ export function useRepositorySearch() {
         if (loadingMore || currentPage >= totalPages || totalPages === 0) {
             return;
         }
+        console.log('loadMore called');
 
         setLoadingMore(true);
 

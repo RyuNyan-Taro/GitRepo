@@ -78,7 +78,7 @@ describe('useRepositorySearch', () => {
             await result.current.handleSearch('react');
         });
 
-        expect(githubService.searchRepositories).toHaveBeenCalledWith('react', 1, 10);
+        expect(githubService.searchRepositories).toHaveBeenCalledWith('react', 1, 50);
         expect(result.current.results).toEqual(mockRepositories);
         expect(result.current.totalCount).toBe(20);
         expect(result.current.totalPages).toBe(2);
