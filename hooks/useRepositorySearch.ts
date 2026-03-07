@@ -94,7 +94,7 @@ export function useRepositorySearch() {
             const { repositories, totalCount, totalPages } = await githubService.searchRepositories(
                 query,
                 1,
-                100
+                50
             );
 
             setTotalCount(totalCount);
