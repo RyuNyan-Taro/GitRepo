@@ -174,3 +174,63 @@ describe('useRepositorySearch', () => {
         expect(githubService.searchRepositories).not.toHaveBeenCalled();
     });
 });
+
+describe('useRepositorySearch - エラーハンドリング', () => {
+    beforeEach(() => {
+        jest.clearAllMocks();
+    });
+
+    test('検索失敗時にエラーメッセージが設定される', async () => {
+        (githubService.searchRepositories as jest.Mock).mockRejectedValue(
+            new Error('APIエラーが発生しました')
+        );
+
+        const { result } = renderHook(() => useRepositorySearch());
+
+        await act(async () => {
+            await result.current.handleSearch('react');
+        });
+
+        await waitFor(() => {
+            expect(result.current.error).toBe('検索に失敗しました');
+            expect(result.current.loading).toBe(false);
+            expect(result.current.results).toEqual([]);
+        });
+    });
+
+    test('空のクエリで検索した場合にエラーメッセージが設定される', async () => {
+        const { result } = renderHook(() => useRepositorySearch());
+
+        await act(async () => {
+            await result.current.handleSearch('');
+        });
+
+        expect(result.current.error).toBe('検索キーワードを入力してください');
+    });
+
+    it('追加の読み込み失敗時にエラーメッセージが設定される', async () => {
+        const { result } = renderHook(() => useRepositorySearch());
+
+        (githubService.searchRepositories as jest.Mock).mockResolvedValueOnce({
+            repositories: [/* 1ページ目のデータ */],
+            totalCount: 100,
+            totalPages: 10
+        });
+
+        await act(async () => {
+            await result.current.handleSearch('test-query');
+        });
+
+        (githubService.searchRepositories as jest.Mock).mockRejectedValueOnce(
+            new Error('APIエラーが発生しました')
+        );
+
+        await act(async () => {
+            await result.current.loadMore();
+        });
+
+        await waitFor(() => {
+            expect(result.current.error).toBe('追加の読み込みに失敗しました');
+        });
+    });
+});
