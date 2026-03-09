@@ -123,8 +123,6 @@ describe('useRepositorySearch', () => {
         expect(result.current.currentPage).toBe(1);
         expect(result.current.results.length).toBe(2);
 
-
-
         // 追加読み込み
         const additionalRepos = [
             new Repository(3, 'angular', 'https://avatar3.com', 'angular', 'https://github.com/angular/angular'),
