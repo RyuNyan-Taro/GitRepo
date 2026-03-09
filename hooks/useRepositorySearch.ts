@@ -139,6 +139,7 @@ export function useRepositorySearch() {
             console.log(`${nextPage}ページ目を読み込みました`);
         } catch (error) {
             console.error('Load more error:', error);
+            setError('追加の読み込みに失敗しました');
         } finally {
             setLoadingMore(false);
         }
