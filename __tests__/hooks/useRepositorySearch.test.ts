@@ -2,6 +2,7 @@ import { renderHook, act, waitFor } from '@testing-library/react';
 import { useRepositorySearch } from '@/hooks/useRepositorySearch';
 import { githubService } from '@/services/githubService';
 import { Repository } from '@/types/Repository';
+import { SearchErrorType } from "@/types/RepositorySearchError";
 
 // githubServiceをモック化
 jest.mock('@/services/githubService', () => ({
@@ -178,7 +179,7 @@ describe('useRepositorySearch - エラーハンドリング', () => {
         jest.clearAllMocks();
     });
 
-    test('検索失敗時にエラーメッセージが設定される', async () => {
+    test('検索失敗時にINITIAL_SEARCH_FAILEDが設定される', async () => {
         (githubService.searchRepositories as jest.Mock).mockRejectedValue(
             new Error('APIエラーが発生しました')
         );
@@ -190,23 +191,23 @@ describe('useRepositorySearch - エラーハンドリング', () => {
         });
 
         await waitFor(() => {
-            expect(result.current.error).toBe('検索に失敗しました');
+            expect(result.current.error).toBe(SearchErrorType.INITIAL_SEARCH_FAILED);
             expect(result.current.loading).toBe(false);
             expect(result.current.results).toEqual([]);
         });
     });
 
-    test('空のクエリで検索した場合にエラーメッセージが設定される', async () => {
+    test('空のクエリで検索した場合にEMPTY_QUERYが設定される', async () => {
         const { result } = renderHook(() => useRepositorySearch());
 
         await act(async () => {
             await result.current.handleSearch('');
         });
 
-        expect(result.current.error).toBe('検索キーワードを入力してください');
+        expect(result.current.error).toBe(SearchErrorType.EMPTY_QUERY);
     });
 
-    it('追加の読み込み失敗時にエラーメッセージが設定される', async () => {
+    it('追加の読み込み失敗時にLOAD_MORE_FAILEDが設定される', async () => {
         const { result } = renderHook(() => useRepositorySearch());
 
         (githubService.searchRepositories as jest.Mock).mockResolvedValueOnce({
@@ -228,7 +229,7 @@ describe('useRepositorySearch - エラーハンドリング', () => {
         });
 
         await waitFor(() => {
-            expect(result.current.error).toBe('追加の読み込みに失敗しました');
+            expect(result.current.error).toBe(SearchErrorType.LOAD_MORE_FAILED);
         });
     });
 });
