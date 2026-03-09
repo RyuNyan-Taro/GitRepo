@@ -9,6 +9,7 @@ import { SearchInput } from '@/components/SearchInput';
 import { SearchResultInfo } from '@/components/SearchResultInfo';
 import { RepositoryList } from '@/components/RepositoryList';
 import { LoadMoreIndicator } from '@/components/LoadMoreIndicator';
+import {SearchErrorMessage} from "@/components/SearchErrorMessage";
 
 export default function SearchForm() {
   const router = useRouter();
@@ -44,7 +45,7 @@ export default function SearchForm() {
             disabled={loading}
         />
 
-        {error && <p className="text-red-500 mb-4">{error}</p>}
+        <SearchErrorMessage type={error} />
 
         <SearchResultInfo
             totalCount={totalCount}
