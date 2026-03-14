@@ -29,4 +29,10 @@ describe('SearchErrorMessage', () => {
 
         expect(screen.getByText('追加の読み込みに失敗しました')).toBeInTheDocument();
     });
+
+    it('TIMEOUTの時に適切なエラーメッセージが表示される', () => {
+        render(<SearchErrorMessage type={SearchErrorType.TIMEOUT} />);
+
+        expect(screen.getByText('時間を置いて再度お試しください')).toBeInTheDocument();
+    });
 });
