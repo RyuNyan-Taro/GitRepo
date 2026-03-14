@@ -59,7 +59,7 @@ export default function SearchForm() {
 
         <div ref={observerTarget}>
           <LoadMoreIndicator
-              loading={loadingMore}
+              loading={loadingMore || loading}
               hasMore={currentPage < totalPages}
               totalResults={results.length}
           />
