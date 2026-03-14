@@ -5,7 +5,7 @@ const ERROR_MESSAGES: Record<SearchErrorType, string | null> = {
     [SearchErrorType.EMPTY_QUERY]: "検索キーワードを入力してください",
     [SearchErrorType.INITIAL_SEARCH_FAILED]: "リポジトリの検索に失敗しました",
     [SearchErrorType.LOAD_MORE_FAILED]: "追加の読み込みに失敗しました",
-
+    [SearchErrorType.TIMEOUT]: "時間を置いて再度お試しください",
 };
 
 export const SearchErrorMessage = ({ type }: { type: SearchErrorType }) => {
