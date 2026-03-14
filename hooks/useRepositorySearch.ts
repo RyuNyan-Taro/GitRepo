@@ -6,6 +6,7 @@ import { githubService } from '@/services/githubService';
 import { SearchErrorType } from "@/types/RepositorySearchError";
 
 const STORAGE_KEY = 'repository_search_state';
+const API_TIMEOUT = 10000;
 
 interface SearchState {
     searchQuery: string;
@@ -88,6 +89,8 @@ export function useRepositorySearch() {
             return;
         }
 
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), API_TIMEOUT);
         canLoadMoreRef.current = false;
         setLoading(true);
         setError(SearchErrorType.NONE);
@@ -98,8 +101,11 @@ export function useRepositorySearch() {
             const { repositories, totalCount, totalPages } = await githubService.searchRepositories(
                 query,
                 1,
-                50
+                50,　
+                controller.signal
             );
+
+            clearTimeout(timeoutId);
 
             setTotalCount(totalCount);
             setTotalPages(totalPages);
@@ -110,9 +116,15 @@ export function useRepositorySearch() {
             await new Promise(resolve => setTimeout(resolve, 1000));
             canLoadMoreRef.current = true;
             console.log('canLoadMoreRef.current:', canLoadMoreRef.current);
-        } catch (error) {
+        } catch (error: any) {
+            clearTimeout(timeoutId);
             console.error('Search error:', error);
-            setError(SearchErrorType.INITIAL_SEARCH_FAILED);
+
+            if (error.name === 'AbortError') {
+                setError(SearchErrorType.TIMEOUT);
+            } else {
+                setError(SearchErrorType.INITIAL_SEARCH_FAILED);
+            }
         } finally {
             setLoading(false);
         }
@@ -126,21 +138,33 @@ export function useRepositorySearch() {
 
         setLoadingMore(true);
 
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), API_TIMEOUT);
+
         try {
             const nextPage = currentPage + 1;
             const { repositories } = await githubService.searchRepositories(
                 searchQuery,
                 nextPage,
-                30
+                30,
+                controller.signal
             );
+
+            clearTimeout(timeoutId);
 
             setResults((prev) => [...prev, ...repositories]);
             setCurrentPage(nextPage);
 
             console.log(`${nextPage}ページ目を読み込みました`);
-        } catch (error) {
-            console.error('Load more error:', error);
-            setError(SearchErrorType.LOAD_MORE_FAILED);
+        } catch (error: any) {
+            clearTimeout(timeoutId);
+            console.error('Search error:', error);
+
+            if (error.name === 'AbortError') {
+                setError(SearchErrorType.TIMEOUT);
+            } else {
+                setError(SearchErrorType.LOAD_MORE_FAILED);
+            }
         } finally {
             setLoadingMore(false);
         }

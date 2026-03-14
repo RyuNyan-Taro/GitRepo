@@ -12,15 +12,19 @@ class GithubService {
         });
     }
 
-    async searchRepositories(query: string, page: number = 1, perPage: number = 10) {
-        const response = await this.octokit.request('GET /search/repositories', {
-            q: query,
-            per_page: perPage,
-            page,
-            headers: {
-                'X-GitHub-Api-Version': '2022-11-28'
-            }
-        });
+    async searchRepositories(query: string, page: number = 1, perPage: number = 10, signal?: AbortSignal) {
+        try {
+            const response = await this.octokit.request('GET /search/repositories', {
+                q: query,
+                per_page: perPage,
+                page,
+                headers: {
+                    'X-GitHub-Api-Version': '2022-11-28'
+                },
+                request: {
+                    signal
+                }
+            });
 
         const repositories = response.data.items.map((item: any) =>
             Repository.fromApiResponse(item)
@@ -31,6 +35,13 @@ class GithubService {
             totalCount: response.data.total_count,
             totalPages: Math.ceil(response.data.total_count / perPage)
         };
+
+        } catch (error: any) {
+            if (error.name === 'AbortError') {
+                console.error('Request was timed out');
+            }
+            throw error;
+        }
     }
 
     async getRepositoryDetail(owner: string, repo: string): Promise<RepositoryDetail> {
