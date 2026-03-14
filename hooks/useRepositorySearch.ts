@@ -3,6 +3,7 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { Repository } from '@/types/Repository';
 import { githubService } from '@/services/githubService';
+import { SearchErrorType } from "@/types/RepositorySearchError";
 
 const STORAGE_KEY = 'repository_search_state';
 
@@ -22,7 +23,7 @@ export function useRepositorySearch() {
     const [currentPage, setCurrentPage] = useState(1);
     const [loading, setLoading] = useState(false);
     const [loadingMore, setLoadingMore] = useState(false);
-    const [error, setError] = useState('');
+    const [error, setError] = useState<SearchErrorType>(SearchErrorType.NONE);
     const [isInitialized, setIsInitialized] = useState(false);
     const hasRestoredRef = useRef(false);
     const canLoadMoreRef = useRef(false);
@@ -83,13 +84,13 @@ export function useRepositorySearch() {
 
     const handleSearch = useCallback(async (query: string) => {
         if (!query.trim()) {
-            setError('検索キーワードを入力してください');
+            setError(SearchErrorType.EMPTY_QUERY);
             return;
         }
 
         canLoadMoreRef.current = false;
         setLoading(true);
-        setError('');
+        setError(SearchErrorType.NONE);
         setResults([]);
         setCurrentPage(1);
 
@@ -111,7 +112,7 @@ export function useRepositorySearch() {
             console.log('canLoadMoreRef.current:', canLoadMoreRef.current);
         } catch (error) {
             console.error('Search error:', error);
-            setError('検索に失敗しました');
+            setError(SearchErrorType.INITIAL_SEARCH_FAILED);
         } finally {
             setLoading(false);
         }
@@ -139,6 +140,7 @@ export function useRepositorySearch() {
             console.log(`${nextPage}ページ目を読み込みました`);
         } catch (error) {
             console.error('Load more error:', error);
+            setError(SearchErrorType.LOAD_MORE_FAILED);
         } finally {
             setLoadingMore(false);
         }

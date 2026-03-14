@@ -2,6 +2,7 @@ import { renderHook, act, waitFor } from '@testing-library/react';
 import { useRepositorySearch } from '@/hooks/useRepositorySearch';
 import { githubService } from '@/services/githubService';
 import { Repository } from '@/types/Repository';
+import { SearchErrorType } from "@/types/RepositorySearchError";
 
 // githubServiceをモック化
 jest.mock('@/services/githubService', () => ({
@@ -123,8 +124,6 @@ describe('useRepositorySearch', () => {
         expect(result.current.currentPage).toBe(1);
         expect(result.current.results.length).toBe(2);
 
-
-
         // 追加読み込み
         const additionalRepos = [
             new Repository(3, 'angular', 'https://avatar3.com', 'angular', 'https://github.com/angular/angular'),
@@ -172,5 +171,65 @@ describe('useRepositorySearch', () => {
         });
 
         expect(githubService.searchRepositories).not.toHaveBeenCalled();
+    });
+});
+
+describe('useRepositorySearch - エラーハンドリング', () => {
+    beforeEach(() => {
+        jest.clearAllMocks();
+    });
+
+    test('検索失敗時にINITIAL_SEARCH_FAILEDが設定される', async () => {
+        (githubService.searchRepositories as jest.Mock).mockRejectedValue(
+            new Error('APIエラーが発生しました')
+        );
+
+        const { result } = renderHook(() => useRepositorySearch());
+
+        await act(async () => {
+            await result.current.handleSearch('react');
+        });
+
+        await waitFor(() => {
+            expect(result.current.error).toBe(SearchErrorType.INITIAL_SEARCH_FAILED);
+            expect(result.current.loading).toBe(false);
+            expect(result.current.results).toEqual([]);
+        });
+    });
+
+    test('空のクエリで検索した場合にEMPTY_QUERYが設定される', async () => {
+        const { result } = renderHook(() => useRepositorySearch());
+
+        await act(async () => {
+            await result.current.handleSearch('');
+        });
+
+        expect(result.current.error).toBe(SearchErrorType.EMPTY_QUERY);
+    });
+
+    it('追加の読み込み失敗時にLOAD_MORE_FAILEDが設定される', async () => {
+        const { result } = renderHook(() => useRepositorySearch());
+
+        (githubService.searchRepositories as jest.Mock).mockResolvedValueOnce({
+            repositories: [/* 1ページ目のデータ */],
+            totalCount: 100,
+            totalPages: 10
+        });
+
+        await act(async () => {
+            await result.current.handleSearch('test-query');
+        });
+
+        (githubService.searchRepositories as jest.Mock).mockRejectedValueOnce(
+            new Error('APIエラーが発生しました')
+        );
+
+        await act(async () => {
+            await result.current.loadMore();
+        });
+
+        await waitFor(() => {
+            expect(result.current.error).toBe(SearchErrorType.LOAD_MORE_FAILED);
+        });
     });
 });
