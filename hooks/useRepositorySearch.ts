@@ -96,6 +96,7 @@ export function useRepositorySearch() {
         setError(SearchErrorType.NONE);
         setResults([]);
         setCurrentPage(1);
+        setError(SearchErrorType.NONE);
 
         try {
             const { repositories, totalCount, totalPages } = await githubService.searchRepositories(
@@ -136,6 +137,7 @@ export function useRepositorySearch() {
         }
         console.log('loadMore called');
 
+        setError(SearchErrorType.NONE);
         setLoadingMore(true);
 
         const controller = new AbortController();
