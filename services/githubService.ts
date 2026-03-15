@@ -37,9 +37,6 @@ class GithubService {
         };
 
         } catch (error: any) {
-            if (error.name === 'AbortError') {
-                console.error('Request was timed out');
-            }
             throw error;
         }
     }
