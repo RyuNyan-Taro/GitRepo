@@ -55,11 +55,9 @@ export function useRepositorySearch() {
                 const savedState = sessionStorage.getItem(STORAGE_KEY);
                 if (savedState) {
                     const state = _setRestoredState(savedState);
-                    console.log('検索状態を復元しました:', state);
                     canLoadMoreRef.current = true;
                 }
             } catch (error) {
-                console.error('状態の復元に失敗しました:', error);
             } finally {
                 setIsInitialized(true);
             }
@@ -78,7 +76,6 @@ export function useRepositorySearch() {
                 };
                 sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state));
             } catch (error) {
-                console.error('状態の保存に失敗しました:', error);
             }
         }
     }, [searchQuery, results, totalCount, totalPages, currentPage, isInitialized]);
@@ -112,14 +109,10 @@ export function useRepositorySearch() {
             setTotalPages(totalPages);
             setResults(repositories);
 
-            console.log(`総件数: ${totalCount}件、ページ数: ${totalPages}ページ`);
-
             await new Promise(resolve => setTimeout(resolve, 1000));
             canLoadMoreRef.current = true;
-            console.log('canLoadMoreRef.current:', canLoadMoreRef.current);
         } catch (error: any) {
             clearTimeout(timeoutId);
-            console.error('Search error:', error);
 
             if (error.name === 'AbortError') {
                 setError(SearchErrorType.TIMEOUT);
@@ -135,7 +128,6 @@ export function useRepositorySearch() {
         if (!canLoadMoreRef.current || loadingMore || currentPage >= totalPages || totalPages === 0) {
             return;
         }
-        console.log('loadMore called');
 
         setError(SearchErrorType.NONE);
         setLoadingMore(true);
@@ -157,10 +149,8 @@ export function useRepositorySearch() {
             setResults((prev) => [...prev, ...repositories]);
             setCurrentPage(nextPage);
 
-            console.log(`${nextPage}ページ目を読み込みました`);
         } catch (error: any) {
             clearTimeout(timeoutId);
-            console.error('Search error:', error);
 
             if (error.name === 'AbortError') {
                 setError(SearchErrorType.TIMEOUT);
