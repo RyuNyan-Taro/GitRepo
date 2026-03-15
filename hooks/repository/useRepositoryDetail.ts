@@ -15,7 +15,6 @@ export function useRepositoryDetail(owner: string, repo: string) {
                 const repositoryDetail = await githubService.getRepositoryDetail(owner, repo);
                 setDetail(repositoryDetail);
             } catch (err) {
-                console.error('Fetch error:', err);
                 setError('リポジトリ情報の取得に失敗しました');
             } finally {
                 setLoading(false);
